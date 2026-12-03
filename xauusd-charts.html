@@ -33,7 +33,7 @@ function mount(s){
   w.appendChild(i);
   var sc=document.createElement("script");
   sc.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";sc.async=true;
-  sc.text=JSON.stringify({autosize:true,symbol:SRC[s.i],interval:s.tf,timezone:"Asia/Kolkata",theme:"dark",style:"1",locale:"en",backgroundColor:"#0c3b55",hide_top_toolbar:true,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,calendar:false});
+  sc.text=JSON.stringify({autosize:true,symbol:SRC[s.i],interval:s.tf,timezone:"Asia/Kolkata",theme:"dark",style:"1",locale:"en",backgroundColor:"#0c3b55",hide_top_toolbar:true,hide_side_toolbar:true,hide_legend:true,hide_volume:true,withdateranges:false,details:false,hotlist:false,studies:[],allow_symbol_change:false,save_image:false,calendar:false,enable_publishing:false,gridColor:"rgba(0,0,0,0)"});
   w.appendChild(sc);s.box.insertBefore(w,s.box.firstChild);
 }
 var cols=document.getElementById("cols");
