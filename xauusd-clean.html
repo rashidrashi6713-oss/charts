@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XAUUSD Live Charts</title>
+<style>
+:root{--bg:#0c3b55;--ink:#e8f6ef;--mute:#9cc3c4;--up:#3ddc84;--line:rgba(61,220,132,.55);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+header{padding:calc(4px + env(safe-area-inset-top,0px)) 10px 4px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:.9rem}
+.hint{color:var(--mute);font-size:.75rem}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);border-top:2px solid var(--line)}
+.col{min-width:0;min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.col:nth-child(7){grid-column:1 / -1;border-right:0}
+.hd{padding:3px 8px;font-weight:700;font-size:.72rem;color:var(--up);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;line-height:1.2}
+.box{position:relative;flex:1;min-height:0}
+.sw{position:absolute;right:3px;bottom:3px;z-index:5;background:rgba(0,0,0,.55);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 5px;font:inherit;font-size:.6rem}
+</style>
+</head>
+<body>
+<header><h1>XAUUSD – Live Charts</h1></header>
+<div class="cols" id="cols"></div>
+<script>
+var SRC=["OANDA:XAUUSD","FOREXCOM:XAUUSD","CAPITALCOM:GOLD","TVC:GOLD"];
+var TF=[["3 Minute","3"],["5 Minute","5"],["15 Minute","15"],["30 Minute","30"],["45 Minute","45"],["1 Hour","60"],["4 Hour","240"]];
+function mount(s){
+  var old=s.box.querySelector(".tradingview-widget-container");if(old)old.remove();
+  var w=document.createElement("div");w.className="tradingview-widget-container";w.style.height="100%";
+  var i=document.createElement("div");i.className="tradingview-widget-container__widget";i.style.height="100%";
+  w.appendChild(i);
+  var sc=document.createElement("script");
+  sc.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";sc.async=true;
+  sc.text=JSON.stringify({autosize:true,symbol:SRC[s.i],interval:s.tf,timezone:"Asia/Kolkata",theme:"dark",style:"1",locale:"en",backgroundColor:"#0c3b55",hide_top_toolbar:true,hide_side_toolbar:true,hide_legend:true,hide_volume:true,withdateranges:false,details:false,hotlist:false,studies:[],allow_symbol_change:false,save_image:false,calendar:false,enable_publishing:false,gridColor:"rgba(0,0,0,0)"});
+  w.appendChild(sc);s.box.insertBefore(w,s.box.firstChild);
+}
+var cols=document.getElementById("cols");
+TF.forEach(function(t,n){
+  var c=document.createElement("div");c.className="col";
+  var h=document.createElement("div");h.className="hd";h.innerHTML="<span>"+(n+1)+". XAUUSD</span><span>"+t[0]+"</span>";
+  var box=document.createElement("div");box.className="box";
+  c.appendChild(h);c.appendChild(box);cols.appendChild(c);
+  var s={box:box,tf:t[1],i:0};
+  var b=document.createElement("button");b.className="sw";b.textContent="swap";
+  b.onclick=function(){s.i=(s.i+1)%SRC.length;b.textContent="swap ("+(s.i+1)+"/"+SRC.length+")";mount(s)};
+  box.appendChild(b);mount(s);
+});
+</script>
+</body>
+</html>
