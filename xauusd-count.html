@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XAUUSD 5 Minute Count</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0c3b55;color:#e8f6ef;font-family:"Trebuchet MS",system-ui,sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+header{display:flex;justify-content:space-between;padding:6px 10px;font-weight:700;color:#3ddc84;border-bottom:1px solid rgba(61,220,132,.55)}
+#chart{flex:3;min-height:0;border-bottom:2px solid rgba(61,220,132,.55)}
+#trail{text-align:center;min-height:1.4em;padding:0 8px;color:#9cc3c4;font-weight:700}
+#big{flex:2;display:flex;align-items:center;justify-content:center;font-size:32vmin;font-weight:700}
+#msg{text-align:center;font-size:.75rem;color:#9cc3c4;padding:4px}
+</style>
+</head>
+<body>
+<header><span>XAUUSD – 5 Minute</span><span id="price"></span></header>
+<div id="chart"><div class="tradingview-widget-container" style="height:100%"><div class="tradingview-widget-container__widget" style="height:100%"></div>
+<script src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+{"autosize":true,"symbol":"OANDA:XAUUSD","interval":"5","timezone":"Asia/Kolkata","theme":"dark","style":"1","locale":"en","backgroundColor":"#0c3b55","gridColor":"rgba(0,0,0,0)","hide_top_toolbar":true,"hide_legend":true,"hide_volume":true,"allow_symbol_change":false,"save_image":false}
+</script></div></div>
+<div id="big">…</div>
+<div id="trail"></div>
+<div id="msg">Loading</div>
+<script>
+var STEP=1; /* $1 maariyaal count 1 */
+var candle=null,open=null,last=0,trail=[],busy=false;
+function el(id){return document.getElementById(id)}
+function tick(price,now){
+  var c=Math.floor(now/300000);
+  if(c!==candle){
+    /* open ariyaan candle thudangumbol thanne page on aayirikkanam */
+    open=(candle!==null&&c===candle+1&&now-last<15000)?price:null;
+    candle=c;trail=[];
+  }
+  last=now;
+  el("price").textContent=price.toFixed(2);
+  var big=el("big");
+  if(open===null){big.textContent="…";big.style.color="#9cc3c4";el("msg").textContent="Adutha 5 minute candle muthal count thudangum";}
+  else{
+    var n=Math.trunc((price-open)/STEP)||0;
+    big.textContent=n;big.style.color=n<0?"#ff6b76":"#3ddc84";
+    if(n!==0&&trail[trail.length-1]!==n)trail.push(n);
+    el("msg").textContent="Open "+open.toFixed(2)+" · price: gold-api.com";
+  }
+  el("trail").textContent=trail.slice(-12).join("  ");
+}
+function load(){
+  if(busy)return;busy=true;
+  fetch("https://api.gold-api.com/price/XAU",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    if(!(j.price>0))throw 0;
+    tick(j.price,Date.now());
+  }).catch(function(){el("msg").textContent="Price kittunnilla. Internet nokkuka.";}).then(function(){busy=false});
+}
+load();setInterval(load,2000);
+</script>
+</body>
+</html>
